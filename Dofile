@@ -1,0 +1,58 @@
+// This is a Dofile https://codeberg.org/PiterWeb/LibreDo
+
+(def base_build_path "./build/bin/")
+(def base_build_dev_path "./build/dev/bin/")
+
+(def install_front
+    (define_task "install-front" []
+        (fn []
+            (sh "frontend" ["pnpm" "install"])
+        )
+    )
+)
+
+// Run the frontend in development mode
+(def dev_front
+    (define_task "dev-front" [install_front]
+        (fn []
+            (sh "frontend" ["pnpm" "run" "dev"])
+        )
+    )
+)
+
+// Run the backend in development mode
+(def dev_back
+    (define_task "dev-back" []
+        (fn []
+            (set_env "LRP_DEV" "true")
+            (sh ["go" "build" "-o" base_build_dev_path "."])
+            (sh ["./build/dev/bin/LibreRemotePlay" "-network-visible"])
+        )
+    )
+)
+
+// Build the frontend
+(def build_front
+    (define_task "build-front" [install_front]
+        (fn []
+            (sh "frontend" ["pnpm" "run" "build"])
+        )
+    )
+)
+
+// Build the application for all platforms
+(def build
+    (define_task "build" [build_front]
+        (fn []
+            (set_env "CGO_ENABLED" "0")
+            (set_env "GOOS" "linux")
+            (range _ arch ["amd64" "arm64"] 
+                (set_env "GOOARCH" arch)
+                (sh ["go" "build" "-o" (concat base_build_path "LibreRemotePlay-" arch) "."])
+            )
+            (set_env "GOOS" "windows")
+            (set_env "GOOARCH" "amd64")
+            (sh ["go" "build" "-tags" "win" "-o" (concat base_build_path "LibreRemotePlay.exe") "."])
+        )
+    )
+)
