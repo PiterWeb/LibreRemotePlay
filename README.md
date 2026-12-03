@@ -3,7 +3,7 @@
 # LibreRemotePlay
 
 > [!WARNING]
-> The project condones the use of LLMs for development and tries to minimize dependencies that use then. The use of LLMs **for me** is unethical and is not compatible with **my** idea of Free Software.
+> The project condemns the use of LLMs for development and tries to minimize dependencies that use then. The use of LLMs **for me** is unethical and is not compatible with **my** idea of Free Software.
 
 > [!IMPORTANT]  
 > The software for the moment is very experimental, may not always work an all systems. If you find a bug you can report it on issues page or discord.
