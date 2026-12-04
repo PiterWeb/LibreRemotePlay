@@ -20,10 +20,14 @@ type mouseHandler = (output: ArrayBuffer) => void;
 const click_events = ['mousedown', 'mouseup'] as const;
 
 export function handleClick(callback: mouseHandler) {
-  const mouseElement = document.getElementById("mouse-element")
   
-	const handler = (event: MouseEvent) => {
-		// console.log(`Click ${event.type}: ${event.button}`);
+  const handler = (event: MouseEvent) => {
+
+    const targetElement = event.target as HTMLElement
+
+    if (targetElement.tagName !== "VIDEO") return
+    
+		console.log(`Click ${event.type}: ${event.button}`);
 
 		const btnCLicked = event.button as MouseValue;
 		
@@ -40,23 +44,26 @@ export function handleClick(callback: mouseHandler) {
 		
 	};
 
-	click_events.forEach((event_name) => mouseElement?.addEventListener(event_name, handler, true));
+	click_events.forEach((event_name) => document.addEventListener(event_name, handler, true));
 
 	return handler;
 }
 
 export function unhandleClick(callback: ReturnType<typeof handleClick>) {
-  const mouseElement = document.getElementById("mouse-element")
-	click_events.forEach((event_name) => mouseElement?.removeEventListener(event_name, callback, true));
+	click_events.forEach((event_name) => document.removeEventListener(event_name, callback, true));
 }
 
 export function handleMove(callback: mouseHandler) {
   
   const mouseElement = document.getElementById("mouse-element")
   
-  
   const handler = (event: MouseEvent) => {
     if (!mouseElement) return
+
+    const targetElement = event.target as HTMLElement
+
+    if (targetElement.tagName !== "VIDEO") return
+    if (mouseElement.offsetWidth === 0 || mouseElement.offsetHeight === 0) return
     
     const xAxis = event.offsetX;
     const yAxis = event.offsetY;
@@ -74,14 +81,12 @@ export function handleMove(callback: mouseHandler) {
 		return callback(buf)
 	};
 
-	mouseElement?.addEventListener("mousemove", handler, true);
+	document.addEventListener("mousemove", handler, true);
 
 	return handler;
 }
 
-export function unhandleMove(callback: ReturnType<typeof handleMove>) {
-  const mouseElement = document.getElementById("mouse-element")
-  
-  mouseElement?.removeEventListener("mousemove", callback, true);
+export function unhandleMove(callback: ReturnType<typeof handleMove>) {  
+  document.removeEventListener("mousemove", callback, true);
 }
 
