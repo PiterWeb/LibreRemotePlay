@@ -11,6 +11,7 @@ import (
 )
 
 var keyMapRobotGo = map[string]string{
+	"Meta":		  "cmd",
 	"Enter":      "enter",
 	"Escape":     "esc",
 	"Backspace":  "backspace",

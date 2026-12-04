@@ -15,6 +15,7 @@ import (
 var KeyboardEnabled = new(devices.DeviceEnabled).Disable()
 
 var keyMapLinux = map[string]linux.Key{
+	"Meta":		  linux.KEY_LEFTMETA,
 	"Enter":      linux.KEY_ENTER,
 	"Escape":     linux.KEY_ESC,
 	"Backspace":  linux.KEY_BACKSPACE,
