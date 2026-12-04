@@ -37,10 +37,10 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: ${{ matrix.go-version }}
-      - name: Setup Task
-        uses: go-task/setup-task@v2
+      - name: Setup LibreDo
+        run: go install codeberg.org/PiterWeb/libredo@v1
       - name: Build binaries
-        run: task build
+        run: libredo --task build
       - name: Upload release
         uses: softprops/action-gh-release@v1
         with:

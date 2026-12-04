@@ -102,7 +102,7 @@ There is no way to self-host the infrastructure of LibreRemotePlay because it ha
 
 ### Prerequisites
 
-- You must have [Task CLI](https://taskfile.dev/installation/), [NodeJS (~v20.x.x)](https://nodejs.org/en/download), [pnpm](https://pnpm.io/en/installation) and [Golang (min v1.22.4)](https://go.dev/doc/install) installed.
+- You must have [LibreDo CLI](https://codeberg.org/PiterWeb/LibreDo), [NodeJS (~v20.x.x)](https://nodejs.org/en/download), [pnpm](https://pnpm.io/en/installation) and [Golang (min v1.22.4)](https://go.dev/doc/install) installed.
 
 ### How to
 
@@ -110,17 +110,17 @@ Go to the root project folder and run
 
   - Backend :
 
-    `$ task dev-back`
+    `$ libredo --task dev-back`
 
   - Frontend:
 
-    `$ task dev-front`
+    `$ libredo --task dev-front`
 
 ## Build
 
 ### Prerequisites
 
-- You must have [Task CLI](https://taskfile.dev/installation/), [NodeJS (~v20.x.x)](https://nodejs.org/en/download), [pnpm](https://pnpm.io/en/installation) and [Golang (min v1.22.4)](https://go.dev/doc/install) installed.
+- You must have [LibreDo CLI](https://codeberg.org/PiterWeb/LibreDo), [NodeJS (~v20.x.x)](https://nodejs.org/en/download), [pnpm](https://pnpm.io/en/installation) and [Golang (min v1.22.4)](https://go.dev/doc/install) installed.
 
 ### How to
 
@@ -128,11 +128,11 @@ Go to the root project folder and run
 
 - For general builds:
 
-    `$ task build`
+    `$ libredo --task build`
 
 - For Linux Flatpak builds:
   
-    `$ task build-linux-flatpak`
+    `$ libredo --task build-linux-flatpak`
 
 finally go to the build/bin folder and your executables will be there.
 
