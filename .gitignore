@@ -1,3 +1,4 @@
+.libredo/
 .task/
 build/
 /*.exe

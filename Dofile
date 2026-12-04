@@ -11,6 +11,24 @@
     )
 )
 
+// Build wasm front
+(def build_wasm_front
+    (define_task "build-wasm-front" []
+        (fn []
+            (set_env "GOOS" "js")
+            (set_env "GOARCH" "wasm")
+            (sh "frontend/static/wasm" ["go" "build" "-o" "signal.wasm"])
+            (unset_env "GOOS")
+            (unset_env "GOARCH")
+        )
+        [
+            (fn [] 
+                (check_fs_changes ["frontend/static/wasm/signal.go"])
+            )
+        ]
+    )
+)
+
 // Run the frontend in development mode
 (def dev_front
     (define_task "dev-front" [install_front]
@@ -33,9 +51,31 @@
 
 // Build the frontend
 (def build_front
-    (define_task "build-front" [install_front]
+    (define_task "build-front" [install_front build_wasm_front]
         (fn []
             (sh "frontend" ["pnpm" "run" "build"])
+        )
+        [
+            (fn [] 
+                (check_fs_changes 
+                    [
+                        "frontend/src/**/*.css"
+                        "frontend/src/**/*.[jt]s"
+                        "frontend/src/**/*.svelte"
+                        "frontend/src/**/*.json"
+                        "frontend/*.[jt]s" 
+                        "frontend/package.json"
+                    ]
+                )
+            )
+        ]
+    )
+)
+
+(def build_linux_flatpak
+    (define_task "build-linux-flatpak" [build_front]
+        (fn []
+            (sh ["flatpak-builder" "--force-clean" "--user" "--install-deps-from=flathub" "--repo=repo" "--install" "builddir" "packaging/flatpak/io.github.PiterWeb.LibreRemotePlay.yml"])
         )
     )
 )
@@ -47,11 +87,11 @@
             (set_env "CGO_ENABLED" "0")
             (set_env "GOOS" "linux")
             (range _ arch ["amd64" "arm64"] 
-                (set_env "GOOARCH" arch)
+                (set_env "GOARCH" arch)
                 (sh ["go" "build" "-o" (concat base_build_path "LibreRemotePlay-" arch) "."])
             )
             (set_env "GOOS" "windows")
-            (set_env "GOOARCH" "amd64")
+            (set_env "GOARCH" "amd64")
             (sh ["go" "build" "-tags" "win" "-o" (concat base_build_path "LibreRemotePlay.exe") "."])
         )
     )
