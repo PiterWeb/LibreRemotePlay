@@ -45,15 +45,15 @@ modules:
     buildsystem: simple
     build-commands:
       - PATH=$PATH:$NODEROOT/bin $NODEROOT/bin/npm install -g pnpm@latest-11
-  - name: task
+  - name: libredo
     buildsystem: simple
     build-commands:
-      - $GOROOT/bin/go install github.com/go-task/task/v3/cmd/task@latest
+      - $GOROOT/bin/go install codeberg.org/PiterWeb/libredo@v1
   - name: libreremoteplay
     buildsystem: simple
     build-commands:
-      - PATH=$PATH:$GOROOT/bin:$NODEROOT/bin $GOBIN/task build
-      - install -Dm00755 build/bin/LibreRemotePlay-amd64-wayland $FLATPAK_DEST/bin/LibreRemotePlay
+      - PATH=$PATH:$GOROOT/bin:$NODEROOT/bin $GOBIN/libredo --task build
+      - install -Dm00755 build/bin/LibreRemotePlay-amd64 $FLATPAK_DEST/bin/LibreRemotePlay
       - install -Dm00644 packaging/$FLATPAK_ID.png $FLATPAK_DEST/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png
       - install -Dm00644 packaging/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop
       - install -Dm00644 packaging/flatpak/$FLATPAK_ID.appdata.xml $FLATPAK_DEST/share/appdata/$FLATPAK_ID.appdata.xml
