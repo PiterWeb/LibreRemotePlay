@@ -8,6 +8,9 @@
         (fn []
             (sh "frontend" ["pnpm" "install"])
         )
+        [
+            (fn [] (check_sh ["test" "-d" "frontend/node_modules"]))
+        ]
     )
 )
 
