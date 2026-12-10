@@ -3,6 +3,7 @@ import { setConsumingStream, type SignalingData } from '$lib/webrtc/stream/strea
 import { exportTurnServers } from '$lib/webrtc/turn_servers';
 import LANMode from '$lib/webrtc/lan_mode.svelte';
 import log from '$lib/logger/logger';
+import { videoContentHint, videoJitter } from '$lib/webrtc/stream/stream_config.svelte';
 
 let peerConnection: RTCPeerConnection | undefined;
 let inboundStream: MediaStream | null = null;
@@ -20,7 +21,6 @@ function initStreamingPeerConnection() {
 async function CreateClientStream(
 	signalingChannel: RTCDataChannel,
 	videoElement: HTMLVideoElement,
-	videoSpeedOptimizationEnabled: boolean = false
 ) {
 	initStreamingPeerConnection();
 
@@ -70,17 +70,11 @@ async function CreateClientStream(
 
 		if (playingStream) return;
 
-		if (videoSpeedOptimizationEnabled) {
-		  ev.receiver.jitterBufferTarget = 0;
-
-  		if ("playoutDelayHint" in ev.receiver) {
-        ev.receiver.playoutDelayHint = 0;
-  		}
-		}
+	  ev.receiver.jitterBufferTarget = videoJitter.value;
 		
 		if (ev.streams && ev.streams[0]) {
 			ev.streams[0].getTracks().forEach(t => {
-			  if (videoSpeedOptimizationEnabled && t.kind == "video" && "contentHint" in t) t.contentHint = "motion";
+			  if (t.kind == "video" && "contentHint" in t) t.contentHint = videoContentHint.value;
 			  t.addEventListener("ended", () => {CloseStreamClientConnection()}, true)
 			})
 			videoElement.srcObject = ev.streams[0];
@@ -89,7 +83,6 @@ async function CreateClientStream(
 		} else {
 			if (!inboundStream) {
 				inboundStream = new MediaStream();
-				inboundStream
 				videoElement.srcObject = inboundStream;
 				videoElement.play();
 				playingStream = true;
@@ -97,7 +90,7 @@ async function CreateClientStream(
 			ev.track.addEventListener("ended", () => {CloseStreamClientConnection()}, true)
 			inboundStream.addTrack(ev.track);
 			inboundStream.getTracks().forEach(t => {
-        if (videoSpeedOptimizationEnabled && t.kind == "video" && "contentHint" in t) t.contentHint = "motion";
+        if (t.kind == "video" && "contentHint" in t) t.contentHint = videoContentHint.value;
 				t.addEventListener("ended", () => {CloseStreamClientConnection()}, true)
 			})
 		}

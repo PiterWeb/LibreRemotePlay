@@ -17,7 +17,6 @@ import { exportTurnServers } from './turn_servers';
 import { getConsumingStream, setConsumingStream } from './stream/stream_signal_hook.svelte';
 import log from '$lib/logger/logger';
 import LANMode from './lan_mode.svelte';
-import { videoSpeedOptimizationEnabled } from './stream/stream_config.svelte';
 import { handleClick, handleMove, unhandleClick, unhandleMove } from '$lib/devices/mouse/mouse_hook.svelte';
 import type Modal from '$lib/layout/Modal.svelte';
 
@@ -210,7 +209,7 @@ async function CreateClientWeb(options: CreateClientWebOptions) {
 			}
 
 			setConsumingStream(true);
-			CreateClientStream(streamingSignalChannel, videoElement, videoSpeedOptimizationEnabled.value);
+			CreateClientStream(streamingSignalChannel, videoElement);
 		}, 500);
 	};
 

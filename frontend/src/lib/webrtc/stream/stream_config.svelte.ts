@@ -76,4 +76,13 @@ export function getSortedVideoCodecs() {
 	});
 }
 
-export const videoSpeedOptimizationEnabled = $state({value: false})
+export enum VIDEO_CONTENT_HINTS {
+  none = "",
+  motion = "motion",
+  detail = "detail",
+  text = "text"
+}
+
+export const videoContentHint = $state({ value: VIDEO_CONTENT_HINTS.motion })
+
+export const videoJitter = $state({value: 25})
