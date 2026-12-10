@@ -75,10 +75,6 @@ func FileMiddleware(staticFS fs.FS, next http.Handler) http.Handler {
 		}
 
 		w.WriteHeader(200)
-		_, err = w.Write(data)
-
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
+		w.Write(data)
 	})
 }

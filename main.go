@@ -22,7 +22,7 @@ import (
 	"github.com/pkg/browser"
 )
 
-//go:embed frontend/build/*
+//go:embed all:frontend/build
 var assets embed.FS
 
 func main() {
