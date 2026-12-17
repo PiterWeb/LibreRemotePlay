@@ -3,99 +3,109 @@
 (def base_build_path "./build/bin/")
 (def base_build_dev_path "./build/dev/bin/")
 
-(def install_front
-    (define_task "install-front" []
-        (fn []
-            (sh "frontend" ["pnpm" "install"])
-        )
-        [
-            (fn [] (check_sh ["test" "-d" "frontend/node_modules"]))
-        ]
+(define_task install_front []
+    (
+        (sh "frontend" ["pnpm" "install"])
     )
+    [
+        (fn [] (check_sh ["test" "-d" "frontend/node_modules"]))
+    ]
 )
 
 // Build wasm front
-(def build_wasm_front
-    (define_task "build-wasm-front" []
-        (fn []
-            (set_env "GOOS" "js")
-            (set_env "GOARCH" "wasm")
-            (sh "frontend/static/wasm" ["go" "build" "-o" "signal.wasm"])
-            (unset_env "GOOS")
-            (unset_env "GOARCH")
-        )
-        [
-            (fn [] 
-                (check_fs_changes ["frontend/static/wasm/signal.go"])
-            )
-        ]
+(define_task build_wasm_front []
+    (
+        (set_env "GOOS" "js")
+        (set_env "GOARCH" "wasm")
+        (sh "frontend/static/wasm" ["go" "build" "-o" "signal.wasm"])
+        (unset_env "GOOS")
+        (unset_env "GOARCH")
     )
+    [
+        (fn [] 
+            (check_fs_changes ["frontend/static/wasm/signal.go"])
+        )
+    ]
 )
 
 // Run the frontend in development mode
-(def dev_front
-    (define_task "dev-front" [install_front]
-        (fn []
-            (sh "frontend" ["pnpm" "run" "dev"])
-        )
+(define_task dev_front [install_front]
+    (
+        (sh "frontend" ["pnpm" "run" "dev"])
     )
+    []
 )
 
 // Run the backend in development mode
-(def dev_back
-    (define_task "dev-back" []
-        (fn []
-            (set_env "LRP_DEV" "true")
-            (sh ["go" "build" "-o" base_build_dev_path "."])
-            (sh ["./build/dev/bin/LibreRemotePlay" "-network-visible"])
-        )
+(define_task dev_back []
+    (
+        (set_env "LRP_DEV" "true")
+        (sh ["go" "build" "-o" base_build_dev_path "."])
+        (sh ["./build/dev/bin/LibreRemotePlay" "-network-visible"])
     )
+    []
 )
+
 
 // Build the frontend
-(def build_front
-    (define_task "build-front" [install_front build_wasm_front]
-        (fn []
-            (sh "frontend" ["pnpm" "run" "build"])
-        )
-        [
-            (fn [] 
-                (check_fs_changes 
-                    [
-                        "frontend/src/**/*.css"
-                        "frontend/src/**/*.[jt]s"
-                        "frontend/src/**/*.svelte"
-                        "frontend/src/**/*.json"
-                        "frontend/*.[jt]s" 
-                        "frontend/package.json"
-                    ]
-                )
+(define_task build_front [install_front build_wasm_front]
+    (
+        (sh "frontend" ["pnpm" "run" "build"])
+    )
+    [
+        (fn [] 
+            (check_fs_changes 
+                [
+                    "frontend/src/**/*.css"
+                    "frontend/src/**/*.[jt]s"
+                    "frontend/src/**/*.svelte"
+                    "frontend/src/**/*.json"
+                    "frontend/*.[jt]s" 
+                    "frontend/package.json"
+                ]
             )
-        ]
-    )
-)
-
-(def build_linux_flatpak
-    (define_task "build-linux-flatpak" [build_front]
-        (fn []
-            (sh ["flatpak-builder" "--force-clean" "--user" "--install-deps-from=flathub" "--repo=repo" "--install" "builddir" "packaging/flatpak/io.github.PiterWeb.LibreRemotePlay.yml"])
         )
-    )
+    ]
 )
 
 // Build the application for all platforms
-(def build
-    (define_task "build" [build_front]
-        (fn []
-            (set_env "CGO_ENABLED" "0")
-            (set_env "GOOS" "linux")
-            (range _ arch ["amd64" "arm64"] 
-                (set_env "GOARCH" arch)
-                (sh ["go" "build" "-o" (concat base_build_path "LibreRemotePlay-" arch) "."])
-            )
-            (set_env "GOOS" "windows")
-            (set_env "GOARCH" "amd64")
-            (sh ["go" "build" "-tags" "win" "-o" (concat base_build_path "LibreRemotePlay.exe") "."])
+(define_task build [build_front]
+    (
+        (set_env "CGO_ENABLED" "0")
+        (set_env "GOOS" "linux")
+        (range _ arch ["amd64" "arm64"] 
+            (set_env "GOARCH" arch)
+            (sh ["go" "build" "-o" (concat base_build_path "LibreRemotePlay-" arch) "."])
         )
+        (set_env "GOOS" "windows")
+        (set_env "GOARCH" "amd64")
+        (sh ["go" "build" "-tags" "win" "-o" (concat base_build_path "LibreRemotePlay.exe") "."])
     )
+    []
 )
+
+(define_task build_linux_flatpak [build]
+    (
+        (sh ["flatpak-builder" "--force-clean" "--user" "--install-deps-from=flathub" "--repo=repo" "--install" "build/flatpak" "io.github.PiterWeb.LibreRemotePlay.yml"])
+    )
+    []
+)
+
+/*
+(define_task build_linux_appimage [build]
+    (
+        (def appdir_path "packaging/io.github.PiterWeb.LibreRemotePlay.AppDir")
+        (def apprun_path (concat appdir_path "/AppRun"))
+        
+        (sh ["cp" (concat "build/bin/LibreRemotePlay-" arch) (concat appdir_path "/usr/bin/io.github.PiterWeb.LibreRemotePlay")])
+
+        (cond 
+            (not (check_sh ["test" "-e" apprun_path])) (sh ["ln" "-s" (concat appdir_path "/usr/bin/LibreRemotePlay") apprun_path])
+            ()
+        )
+        
+        (sh ["appimagetool" appdir_path])
+    )
+    []
+)
+*/

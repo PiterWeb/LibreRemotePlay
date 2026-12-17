@@ -22,7 +22,7 @@ tasks:
           matrix: 
             ARCH: [amd64, arm64]
         platforms: [linux]
-        cmd: CGO_ENABLED=0 GOOS=linux GOARCH={{.ITEM.ARCH}} go build -tags wayland -o ./build/bin/LibreRemotePlay-{{.ITEM.ARCH}} .
+        cmd: CGO_ENABLED=0 GOOS=linux GOARCH={{.ITEM.ARCH}} go build -o ./build/bin/LibreRemotePlay-{{.ITEM.ARCH}} .
       - cmd: CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -tags win -o ./build/bin/LibreRemotePlay.exe .
         platforms: [linux]
       - for: # Windows not tested
