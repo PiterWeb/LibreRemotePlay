@@ -5,3 +5,4 @@ Icon=io.github.PiterWeb.LibreRemotePlay
 Type=Application
 Keywords=remoteplay,steamremoteplay,libreremoteplay;
 Categories=Utility;
+StartupWMClass=io.github.PiterWeb.LibreRemotePlay
