@@ -41,8 +41,11 @@ jobs:
         run: go install codeberg.org/PiterWeb/libredo@v1
       - name: Build binaries
         run: libredo --task build
+      - name: Build AppImage
+        run: libredo --task build-linux-appimage
       - name: Upload release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
-          files:
+          files: |
             build/bin/*
+            build/appimage/*
