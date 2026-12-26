@@ -61,7 +61,8 @@ https://github.com/user-attachments/assets/f4a412fa-f403-4429-85fb-9c1e74bff458
 - [ ] Groups
 - [x] Remote Video Streaming
   - [x] Stream video quality Config (Codecs, FPS, resolution)
-  - [x] WHIP streaming compatibility (Stream your screen using: Gstreamer, OBS, ...)
+  - [x] WHIP streaming compatibility (Stream your screen using: Gstreamer, [OBS](https://obsproject.com/kb/whip-streaming-guide), [FFmpeg](https://ffmpeg.org/ffmpeg-formats.html#whip-1), ...)
+  - [ ] WHEP streaming compatibility (Receive the stream on Gstreamer, ...) 
 - [x] Client role works on browser
 - [x] Translated to multiple languages
 - [x] You can customize the STUN & TURN servers
@@ -176,3 +177,9 @@ Can be used like a hamachi alternative for gamers who are familiar with CLIs.
 Here you can see how fast the community is growing
 <br/>
 [![Star History Chart](https://api.star-history.com/svg?repos=PiterWeb/LibreRemotePlay&type=Timeline)](https://star-history.com/#PiterWeb/LibreRemotePlay&Timeline)
+
+
+<!--
+
+    gst-launch-1.0 whipclientsink name=whip signaller::whip-endpoint=http://localhost:8092/whip  video-caps="video/x-h264" ximagesrc xid=0x0 use-damage=0 ! videoconvert ! openh264enc ! queue ! whip. audiotestsrc ! audioconvert ! opusenc ! whip.
+-->

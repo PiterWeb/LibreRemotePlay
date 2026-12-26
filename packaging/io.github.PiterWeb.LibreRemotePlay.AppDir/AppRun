@@ -1,0 +1,3 @@
+#!/bin/sh
+HERE="$(cd "${0%/*}" && echo "$PWD")"
+exec "${HERE}"/usr/bin/io.github.PiterWeb.LibreRemotePlay "$@"

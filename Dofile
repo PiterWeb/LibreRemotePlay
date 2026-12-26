@@ -91,21 +91,30 @@
     []
 )
 
-/*
+// Build linux appimage using appimagetool binary (https://github.com/pkgforge-dev/appimagetool)
 (define_task build_linux_appimage [build]
     (
+        (def appimage_img_path "packaging/io.github.PiterWeb.LibreRemotePlay.png")
+        (def appimage_desktop_path "packaging/io.github.PiterWeb.LibreRemotePlay.desktop")
+        (def appimage_appdata_path "packaging/io.github.PiterWeb.LibreRemotePlay.appdata.xml")
+        
         (def appdir_path "packaging/io.github.PiterWeb.LibreRemotePlay.AppDir")
-        (def apprun_path (concat appdir_path "/AppRun"))
         
+        // Copy image
+        (sh ["cp" appimage_img_path (concat appdir_path "/.DirIcon")])
+        (sh ["cp" appimage_img_path (concat appdir_path "/io.github.PiterWeb.LibreRemotePlay.png")])
+        
+        //  Copy desktop
+        (sh ["cp" appimage_desktop_path (concat appdir_path "/io.github.PiterWeb.LibreRemotePlay.desktop")])
+        (sh ["cp" appimage_desktop_path (concat appdir_path "/usr/share/applications" "/io.github.PiterWeb.LibreRemotePlay.desktop")])
+        
+        // Copy appdata
+        (sh ["cp" appimage_appdata_path (concat appdir_path "/usr/share/metainfo" "/io.github.PiterWeb.LibreRemotePlay.appdata.xml")])
+        
+        // Copy bin
         (sh ["cp" (concat "build/bin/LibreRemotePlay-" arch) (concat appdir_path "/usr/bin/io.github.PiterWeb.LibreRemotePlay")])
-
-        (cond 
-            (not (check_sh ["test" "-e" apprun_path])) (sh ["ln" "-s" (concat appdir_path "/usr/bin/LibreRemotePlay") apprun_path])
-            ()
-        )
         
-        (sh ["appimagetool" appdir_path])
+        (sh ["appimagetool" appdir_path "--output" "build/appimage"])
     )
     []
 )
-*/
